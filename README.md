@@ -124,7 +124,7 @@ SHAP values for XGBoost on the pooled data:
 
 ![SHAP summary](results/figures/shap_summary.png)
 
-The top features are clinically expected: asymptomatic chest pain (`cp = 4`),
+The top features include chest-pain code 4 (`cp = 4`, see the note below),
 exercise-induced angina, ST depression (`oldpeak`), male sex, a flat ST slope
 and the number of major vessels (`ca`). But the *missing-value indicators*
 for cholesterol, `ca` and fasting blood sugar also carry weight. Cholesterol
@@ -138,6 +138,13 @@ lowers AUROC at Cleveland (logistic regression 0.891 to 0.857) but slightly
 raises it at Switzerland and VA for most models (e.g. Random Forest at
 Switzerland 0.727 to 0.789, TabPFN at VA 0.728 to 0.746). The confidence
 intervals overlap, so this is suggestive rather than conclusive.
+
+> **Note on chest-pain coding (December 2026).** The UCI documentation names `cp = 4` "asymptomatic".
+> [Pattabhi (2026), arXiv:2611.33248](https://arxiv.org/abs/2611.33248) shows that the chest-pain codes are stored in
+> reverse of the documentation at all four sites, so `cp = 4` marks typical angina, and notes that the first version
+> of this work did not identify this. Version 1 of the paper and README described `cp = 4` as asymptomatic chest pain;
+> that wording is corrected here and in version 2 of the paper. `cp` is one-hot encoded, so no prediction, AUROC,
+> calibration or SHAP value changes.
 
 ### 5. Subgroups
 

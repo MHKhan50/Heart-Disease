@@ -27,7 +27,7 @@ A Leakage Audit and Leave-One-Hospital-Out Re-evaluation of Machine Learning on 
 \small Independent researcher, Glasgow, United Kingdom\\
 \small \href{mailto:muzammal@masmatixinnovations.co.uk}{muzammal@masmatixinnovations.co.uk}\\
 \small ORCID: \href{https://orcid.org/0009-0001-2570-5686}{0009-0001-2570-5686}}
-\date{\small October 2026}
+\date{\small December 2026}
 
 \begin{document}
 \maketitle
@@ -137,7 +137,7 @@ Internally, ECE was 0.06--0.10. Out of site, calibration follows the prevalence 
 \end{figure}
 
 \subsection{Missingness indicators act as a site signal}
-The most influential SHAP features for XGBoost are clinically plausible: asymptomatic chest pain, exercise-induced angina, ST depression, male sex, a flat ST slope and the number of vessels (Figure~\ref{fig:shap}). However, three of the 15 most influential inputs are missing-value indicators, for cholesterol, \texttt{ca} and fasting blood sugar. Because cholesterol is never recorded in Switzerland, where 93.5\% of patients have disease, its indicator is effectively a proxy for the hospital. This is a shortcut in the sense of \citet{geirhos2020shortcut}: it helps on pooled data but carries no physiological meaning and will not transfer to a site with different recording practice.
+The most influential SHAP features for XGBoost include chest-pain code~4, exercise-induced angina, ST depression, male sex, a flat ST slope and the number of vessels (Figure~\ref{fig:shap}). The UCI documentation names code~4 ``asymptomatic''; \citet{pattabhi2026angina} gives evidence that the chest-pain codes are stored in reverse, so that code~4 marks typical angina. Under that reading the ranking is clinically plausible; we make no claim about the chest-pain categories by name. However, three of the 15 most influential inputs are missing-value indicators, for cholesterol, \texttt{ca} and fasting blood sugar. Because cholesterol is never recorded in Switzerland, where 93.5\% of patients have disease, its indicator is effectively a proxy for the hospital. This is a shortcut in the sense of \citet{geirhos2020shortcut}: it helps on pooled data but carries no physiological meaning and will not transfer to a site with different recording practice.
 
 Excluding ST slope, \texttt{ca} and \texttt{thal} (Table~\ref{tab:core}) reduced AUROC at Cleveland, where these attributes are recorded (logistic regression 0.891 to 0.857), and increased it at Switzerland for all six models and at VA for five of six (for example random forest at Switzerland 0.727 to 0.789; TabPFN at VA 0.728 to 0.746). The intervals overlap, so this evidence is suggestive.
 
@@ -174,6 +174,9 @@ The missingness finding generalises beyond this dataset. When data from several 
 
 \section{Conclusion}
 On the UCI heart disease data, duplicate records explain near-perfect published scores, simple models match modern ones, performance drops and calibration breaks at an unseen hospital, and models partly learn the hospital through missing data. We recommend de-duplication before splitting, leave-one-hospital-out evaluation and calibration reporting as the minimum standard for future work on these data.
+
+\section*{Note on this version}
+Version 2 of this paper (December 2026) corrects one sentence of Section~4.5. Version 1 described chest-pain code~4 by its documented name, ``asymptomatic chest pain'', and called its high SHAP importance clinically plausible. \citet{pattabhi2026angina} shows that the UCI chest-pain variable is stored in reverse of its documentation, at all four sites, and notes that version 1 did not identify this. The chest-pain variable enters every model as a one-hot categorical input, so no prediction, AUROC, calibration or SHAP value changes; only the name attached to code~4 does. The leakage audit, the hospital-transfer results and the missingness finding are unaffected.
 
 \section*{Data and code availability}
 All code, tests, result tables and figures are available at \url{https://github.com/MHKhan50/heart-disease} and archived on Zenodo (version 2.0.0, \href{https://doi.org/10.5281/zenodo.23833910}{doi:10.5281/zenodo.23833910}). The complete analysis runs on a free Kaggle CPU session: \url{https://www.kaggle.com/code/muzammalhussain11/heart-disease-v2-leakage-audit-hospital-split}. The UCI data are available under a CC BY 4.0 licence \citep{uciheart}.
