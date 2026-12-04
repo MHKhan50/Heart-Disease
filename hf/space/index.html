@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabular leakage check</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --blue:#1F4E9C; --yellow:#E3A800; --red:#C8102E; --green:#5FA65A; --ink:#16213a; --muted:#5b6478; --line:#e3e7ef; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #f5f7fb; }
+  header { background: var(--blue); color: #fff; padding: 1.2rem 1rem; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: .3rem 0 0; opacity: .9; }
+  main { max-width: 860px; margin: 0 auto; padding: 1rem; }
+  .card { background: #fff; border-radius: 14px; padding: 1rem 1.2rem; box-shadow: 0 6px 24px rgba(22,33,58,.08); margin-bottom: 1rem; }
+  label { font-weight: 600; font-size: .9rem; display: block; margin: .6rem 0 .3rem; }
+  select, input[type=number] { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+  button { padding: .6rem 1rem; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button.ghost { background: #eaf0fa; color: var(--blue); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: .8rem; }
+  .stat b { display: block; font-size: 1.5rem; }
+  .stat.bad b { color: var(--red); } .stat.ok b { color: var(--green); } .stat.warn b { color: #8a6500; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .verdict { padding: .8rem 1rem; border-radius: 10px; font-weight: 600; }
+  .verdict.bad { background: #fdeef0; color: var(--red); } .verdict.ok { background: #e7f4e6; color: #2f6b2b; } .verdict.warn { background: #fdf5dc; color: #8a6500; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  td, th { border-bottom: 1px solid var(--line); padding: .35rem; text-align: left; }
+  [hidden] { display: none !important; }
+</style>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header>
+  <h1>Tabular leakage check</h1>
+  <p>How many rows of your CSV are duplicates, and how often would a random split leak them into the test set?</p>
+</header>
+<main>
+  <section class="card">
+    <label for="file">CSV file (first row = column names)</label>
+    <input id="file" type="file" accept=".csv,text/csv">
+    <button id="demo" class="ghost" type="button">Try a small example</button>
+    <p class="muted">Your file is read in this browser tab and never uploaded.</p>
+    <div id="options" hidden>
+      <div class="row">
+        <div><label for="label">Label column (excluded when matching rows)</label><select id="label"></select></div>
+        <div><label for="test">Test share</label><input id="test" type="number" min="0.05" max="0.5" step="0.05" value="0.2"></div>
+        <div><label for="reps">Random splits</label><input id="reps" type="number" min="5" max="200" step="5" value="20"></div>
+        <button id="run" type="button">Check</button>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="out" hidden>
+    <div id="verdict" class="verdict"></div>
+    <div class="stats" id="stats"></div>
+    <h3>Largest groups of identical rows</h3>
+    <table id="groups"></table>
+    <p class="muted">Rows count as identical when every column except the label matches exactly (text compared as written, numbers as written). Near-duplicates are not detected.</p>
+  </section>
+  <p class="muted">Based on Hussain (2026), <a href="https://doi.org/10.5281/zenodo.23841456">doi:10.5281/zenodo.23841456</a>. Code on <a href="https://github.com/MHKhan50/Heart-Disease">GitHub</a>.</p>
+</main>
+</body>
+</html>
