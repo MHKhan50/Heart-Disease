@@ -166,6 +166,20 @@ lowest in the oldest group, where disease prevalence is highest (73%).
 4. Missingness patterns can let a model identify the site; this should be
    checked whenever data are pooled from several sources.
 
+### Control: leave-one-hospital-out without missing-value indicators
+
+Run with `notebooks/heart_loso_no_indicators_cpu.ipynb` (results in `results/loso_no_indicators/`). Removing the
+indicators changed out-of-hospital AUROC by at most 0.016 at Cleveland, Hungary and VA Long Beach (mean change
+-0.010, -0.001 and -0.005 over the five classical models) and worsened calibration in 11 of 15 model-site pairs.
+The indicators carry hospital information that the models use, but they are not what makes VA Long Beach hard.
+
+| Held-out site | Mean AUROC change | Range over models |
+|---|---|---|
+| Cleveland | -0.010 | -0.016 to -0.004 |
+| Hungary | -0.001 | -0.012 to +0.010 |
+| Switzerland (8 negatives, not interpreted) | -0.007 | -0.041 to +0.027 |
+| VA Long Beach | -0.005 | -0.014 to +0.007 |
+
 ## Run it
 
 **On Kaggle (recommended):** copy the [published notebook](https://www.kaggle.com/code/muzammalhussain11/heart-disease-v2-leakage-audit-hospital-split)
@@ -217,7 +231,7 @@ Research code only. Not a medical device and not for diagnosis.
 
 Software (code, notebooks, results): [doi:10.5281/zenodo.23833910](https://doi.org/10.5281/zenodo.23833910).
 
-Hussain, M. (2026). *Heart Disease Prediction V2: Leakage Audit and Leave-One-Hospital-Out Validation* (v2.0.0). Zenodo. https://doi.org/10.5281/zenodo.23833910
+Hussain, M. (2026). *Heart Disease Prediction V2: Leakage Audit and Leave-One-Hospital-Out Validation* (v2.1.0). Zenodo. https://doi.org/10.5281/zenodo.23833910
 
 See also [`CITATION.cff`](CITATION.cff). Please also cite the original data source:
 Detrano R, Janosi A, Steinbrunn W, Pfisterer M, et al. International application of a new probability algorithm for the diagnosis of coronary artery disease. *American Journal of Cardiology* 64(5):304-310, 1989.

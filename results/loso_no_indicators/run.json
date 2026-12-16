@@ -1,0 +1,12 @@
+{
+ "patients": 918,
+ "duplicates_removed": 2,
+ "models": [
+  "LogisticRegression",
+  "RandomForest",
+  "XGBoost",
+  "LightGBM",
+  "CatBoost"
+ ],
+ "shap_model": "XGBoost"
+}
