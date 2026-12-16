@@ -1,9 +1,7 @@
 ---
 license: mit
-library_name: sklearn
 tags:
   - tabular-classification
-  - sklearn
   - logistic-regression
   - heart-disease
   - external-validation
@@ -59,6 +57,7 @@ The 13 UCI attributes with their original codes: `age`, `sex` (1 = male), `cp`, 
 
 | File | What it is |
 |---|---|
+| `config.json` | feature order, file names, intended use |
 | `model.joblib` | scikit-learn pipeline (imputation, scaling, one-hot, logistic regression); scikit-learn 1.6.1 |
 | `model.json` | every number of the same pipeline in plain JSON, runnable without scikit-learn; checked to match `model.joblib` to 1e-9 on all 918 records |
 | `metrics.csv` | the leave-one-hospital-out table above, from the repository |
@@ -67,12 +66,14 @@ The 13 UCI attributes with their original codes: `age`, `sex` (1 = male), `cp`, 
 ## Use
 
 ```python
-import joblib, pandas as pd
+import json, joblib, pandas as pd
 from huggingface_hub import hf_hub_download
 
-pipe = joblib.load(hf_hub_download("MHkhan50/heart-disease-uci-logreg", "model.joblib"))
+repo = "MHkhan50/heart-disease-uci-logreg"
+cfg = json.load(open(hf_hub_download(repo, "config.json")))
+pipe = joblib.load(hf_hub_download(repo, "model.joblib"))
 x = pd.DataFrame([dict(age=58, sex=1, cp=3, trestbps=140, chol=211, fbs=0, restecg=2,
-                       thalach=165, exang=0, oldpeak=0.0, slope=1, ca=0, thal=3)]).astype(float)
+                       thalach=165, exang=0, oldpeak=0.0, slope=1, ca=0, thal=3)])[cfg["features"]].astype(float)
 print(pipe.predict_proba(x)[:, 1])   # a score for research comparisons, not a patient's risk
 ```
 

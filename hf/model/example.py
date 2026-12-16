@@ -6,8 +6,9 @@ import pandas as pd
 from huggingface_hub import hf_hub_download
 
 REPO = "MHkhan50/heart-disease-uci-logreg"
+cfg = json.load(open(hf_hub_download(REPO, "config.json")))     # feature order and file names
 x = pd.DataFrame([dict(age=58, sex=1, cp=3, trestbps=140, chol=211, fbs=0, restecg=2,
-                       thalach=165, exang=0, oldpeak=0.0, slope=1, ca=0, thal=3)]).astype(float)
+                       thalach=165, exang=0, oldpeak=0.0, slope=1, ca=0, thal=3)])[cfg["features"]].astype(float)
 
 # 1) scikit-learn pipeline
 import joblib

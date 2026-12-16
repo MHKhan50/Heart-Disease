@@ -1,0 +1,37 @@
+{
+ "model_type": "logistic_regression",
+ "task": "tabular-classification",
+ "target": "angiographic narrowing > 50% (UCI num > 0)",
+ "features": [
+  "age",
+  "sex",
+  "cp",
+  "trestbps",
+  "chol",
+  "fbs",
+  "restecg",
+  "thalach",
+  "exang",
+  "oldpeak",
+  "slope",
+  "ca",
+  "thal"
+ ],
+ "missing_values": "NaN; cholesterol or blood pressure of 0 means not measured and must be NaN",
+ "files": {
+  "sklearn_pipeline": "model.joblib",
+  "plain_json": "model.json",
+  "metrics": "metrics.csv"
+ },
+ "sklearn_version": "1.6.1",
+ "training_records": 918,
+ "hospitals": [
+  "Cleveland",
+  "Hungary",
+  "Switzerland",
+  "VA Long Beach"
+ ],
+ "intended_use": "research only, not for clinical use",
+ "paper_doi": "10.5281/zenodo.23841456",
+ "code": "https://github.com/MHKhan50/Heart-Disease"
+}
