@@ -17,11 +17,11 @@ BINARY = ["sex", "fbs", "exang"]
 CATEGORICAL = ["cp", "restecg", "slope", "thal"]
 
 
-def make_preprocessor(features: list[str]) -> ColumnTransformer:
+def make_preprocessor(features: list[str], indicators: bool = True) -> ColumnTransformer:
     """Imputation is fitted inside each training fold, so no test information leaks in.
 
     Missing-value indicators are kept as features because missingness differs
-    strongly between hospitals.
+    strongly between hospitals; ``indicators=False`` drops them (control for the hospital shortcut).
     """
     num = [c for c in NUMERIC if c in features]
     binary = [c for c in BINARY if c in features]
@@ -29,10 +29,10 @@ def make_preprocessor(features: list[str]) -> ColumnTransformer:
     return ColumnTransformer(
         [
             ("num", Pipeline([
-                ("impute", SimpleImputer(strategy="median", add_indicator=True)),
+                ("impute", SimpleImputer(strategy="median", add_indicator=indicators)),
                 ("scale", StandardScaler()),
             ]), num),
-            ("bin", SimpleImputer(strategy="most_frequent", add_indicator=True), binary),
+            ("bin", SimpleImputer(strategy="most_frequent", add_indicator=indicators), binary),
             ("cat", Pipeline([
                 ("impute", SimpleImputer(strategy="constant", fill_value=-1)),
                 ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
@@ -121,5 +121,5 @@ def get_models(seed: int = 42, include=None, verbose: bool = True) -> dict:
     return ok
 
 
-def make_pipeline(factory, features: list[str]) -> Pipeline:
-    return Pipeline([("prep", make_preprocessor(features)), ("model", factory())])
+def make_pipeline(factory, features: list[str], indicators: bool = True) -> Pipeline:
+    return Pipeline([("prep", make_preprocessor(features, indicators)), ("model", factory())])

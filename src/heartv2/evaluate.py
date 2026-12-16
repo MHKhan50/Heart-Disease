@@ -69,10 +69,10 @@ def bootstrap_ci(y, p, fn=roc_auc_score, n: int = 1000, seed: int = 0, alpha: fl
     return float(np.quantile(stats, alpha / 2)), float(np.quantile(stats, 1 - alpha / 2))
 
 
-def _fit_predict(factory, features, X_tr, y_tr, X_te):
+def _fit_predict(factory, features, X_tr, y_tr, X_te, indicators: bool = True):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        pipe = make_pipeline(factory, features).fit(X_tr[features], y_tr)
+        pipe = make_pipeline(factory, features, indicators).fit(X_tr[features], y_tr)
         return pipe.predict_proba(X_te[features])[:, 1]
 
 
@@ -105,14 +105,14 @@ def summarise_cv(folds: pd.DataFrame, cols=("auroc", "brier", "ece", "accuracy",
     return out.loc[mean["auroc"].sort_values(ascending=False).index]
 
 
-def leave_one_site_out(df, models: dict, features, n_boot=1000, seed=42, verbose=True):
+def leave_one_site_out(df, models: dict, features, n_boot=1000, seed=42, verbose=True, indicators: bool = True):
     """Train on three hospitals, test on the held-out one."""
     rows, preds = [], {}
     y = df["target"].to_numpy()
     for site in df["site"].unique():
         te = (df["site"] == site).to_numpy()
         for name, factory in models.items():
-            p = _fit_predict(factory, features, df[~te], y[~te], df[te])
+            p = _fit_predict(factory, features, df[~te], y[~te], df[te], indicators)
             lo, hi = bootstrap_ci(y[te], p, n=n_boot, seed=seed)
             rows.append({"held_out": site, "model": name, "n": int(te.sum()),
                          "prevalence": y[te].mean(), **metrics(y[te], p),

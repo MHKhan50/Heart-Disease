@@ -60,6 +60,25 @@ def calibration_curves(df: pd.DataFrame, preds: dict, model: str, n_bins: int = 
     return fig
 
 
+NAMES = {"age": "age", "sex": "male sex", "cp": "chest-pain code", "trestbps": "resting blood pressure",
+         "chol": "cholesterol", "fbs": "fasting blood sugar > 120", "restecg": "resting ECG code",
+         "thalach": "maximum heart rate", "exang": "exercise-induced angina", "oldpeak": "ST depression",
+         "slope": "ST slope code", "ca": "vessels coloured (ca)", "thal": "thallium code"}
+
+
+def readable_name(raw: str) -> str:
+    """'num__missingindicator_chol' -> 'cholesterol missing'; 'cat__cp_4.0' -> 'chest-pain code 4'."""
+    name = raw.split("__", 1)[-1]
+    if name.startswith("missingindicator_"):
+        return NAMES.get(name[len("missingindicator_"):], name).replace(" > 120", "") + " missing"
+    for col, label in NAMES.items():
+        if name.startswith(col + "_"):
+            value = name[len(col) + 1:]
+            value = value[:-2] if value.endswith(".0") else value
+            return f"{label} {value}"
+    return NAMES.get(name, name)
+
+
 def shap_summary(df: pd.DataFrame, factory, features, path=None, seed: int = 42):
     """SHAP values for a tree model fitted on the pooled data. Returns None if shap is missing."""
     try:
@@ -71,7 +90,7 @@ def shap_summary(df: pd.DataFrame, factory, features, path=None, seed: int = 42)
 
     pipe = make_pipeline(factory, features).fit(df[features], df["target"])
     prep, model = pipe.named_steps["prep"], pipe.named_steps["model"]
-    X = pd.DataFrame(prep.transform(df[features]), columns=prep.get_feature_names_out())
+    X = pd.DataFrame(prep.transform(df[features]), columns=[readable_name(c) for c in prep.get_feature_names_out()])
     values = shap.TreeExplainer(model).shap_values(X)
     if isinstance(values, list):
         values = values[1]
