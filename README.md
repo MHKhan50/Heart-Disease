@@ -212,6 +212,19 @@ results/       tables and figures
 data/          data instructions (data itself is not committed)
 ```
 
+## Limitations
+
+- **Small, old data.** 918 patients from four hospitals, collected for the 1989 study by Detrano et al., with only
+  the 14 standard attributes; many factors used in current risk scores are not available.
+- **Switzerland is not informative on its own.** 115 of its 123 patients have disease, so its AUROC rests on 8
+  negatives and the interval spans roughly 0.47 to 0.97.
+- **Missingness tracks the hospital.** Missing-value indicators (cholesterol at Switzerland, `ca` and `thal` outside
+  Cleveland) act partly as a proxy for the site; removing those attributes changes AUROC within overlapping
+  intervals, so the effect is suggestive rather than conclusive.
+- **Fixed default hyperparameters** for all six models; no tuning search.
+- **Calibration needs local refitting** at a new site; the probabilities from pooled training do not transfer.
+- Research code only. Not a medical device and not for diagnosis.
+
 ## Disclaimer
 
 Research code only. Not a medical device and not for diagnosis.
